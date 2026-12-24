@@ -1,0 +1,756 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>しょうがく1ねんせい こくごミニテスト</title>
+  <style>
+    :root {
+      --bg: #fff9ec;
+      --card: #ffffff;
+      --ink: #24303c;
+      --muted: #607080;
+      --accent: #ff8a3d;
+      --accent-dark: #e06b1d;
+      --blue: #3b82f6;
+      --green: #16a34a;
+      --red: #e11d48;
+      --border: #e6dcc8;
+      --shadow: 0 8px 24px rgba(36, 48, 60, 0.08);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Hiragino Maru Gothic ProN", "BIZ UDPGothic", "Meiryo", sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      min-height: 100vh;
+    }
+    .app {
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 16px 16px 48px;
+    }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--card);
+      border: 2px solid var(--border);
+      border-radius: 20px;
+      padding: 14px 18px;
+      box-shadow: var(--shadow);
+      margin-bottom: 16px;
+    }
+    .brand h1 {
+      margin: 0;
+      font-size: 1.25rem;
+    }
+    .brand p {
+      margin: 2px 0 0;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+    .stats {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .pill {
+      background: #fff3d6;
+      border: 1.5px solid #f5cf76;
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-weight: 700;
+      font-size: 0.95rem;
+    }
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: none;
+      border-radius: 14px;
+      transition: transform 0.08s ease, opacity 0.15s ease;
+    }
+    button:active { transform: scale(0.97); }
+    .btn-ghost {
+      background: #f1f5f9;
+      color: var(--ink);
+      padding: 8px 12px;
+      font-weight: 700;
+      font-size: 0.9rem;
+    }
+    .card {
+      background: var(--card);
+      border: 2px solid var(--border);
+      border-radius: 24px;
+      padding: 22px;
+      box-shadow: var(--shadow);
+    }
+    .mode-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+      margin: 16px 0 20px;
+    }
+    .mode-btn {
+      text-align: left;
+      padding: 16px;
+      background: #fffdf8;
+      border: 2px solid var(--border);
+      border-radius: 18px;
+    }
+    .mode-btn.active {
+      border-color: var(--accent);
+      background: #fff2e6;
+    }
+    .mode-btn .title { font-size: 1.15rem; font-weight: 800; display: block; }
+    .mode-btn .desc { font-size: 0.85rem; color: var(--muted); display: block; margin-top: 4px; }
+    .mode-btn .meta { font-size: 0.8rem; color: var(--accent-dark); font-weight: 700; display: block; margin-top: 8px; }
+    .row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+    .seg {
+      display: inline-flex;
+      background: #f3efe6;
+      padding: 4px;
+      border-radius: 14px;
+      gap: 4px;
+    }
+    .seg button {
+      background: transparent;
+      padding: 8px 14px;
+      font-weight: 700;
+      border-radius: 10px;
+    }
+    .seg button.active {
+      background: var(--card);
+      box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+    }
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+      font-weight: 800;
+      font-size: 1.05rem;
+      padding: 12px 24px;
+    }
+    .btn-primary:hover { background: var(--accent-dark); }
+    .progress {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+    .prompt {
+      font-size: 1.35rem;
+      font-weight: 800;
+      line-height: 1.6;
+      margin: 8px 0 16px;
+    }
+    .choices {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+    .choice-btn {
+      text-align: left;
+      padding: 14px 18px;
+      font-size: 1.15rem;
+      font-weight: 700;
+      background: #f8fafc;
+      border: 2px solid #cbd5e1;
+      border-radius: 16px;
+    }
+    .choice-btn.correct { background: #dcfce7; border-color: var(--green); color: #14532d; }
+    .choice-btn.wrong { background: #ffe4e6; border-color: var(--red); color: #881337; }
+    .passage {
+      background: #f8fafc;
+      border: 2px solid #dbeafe;
+      border-radius: 18px;
+      padding: 16px;
+      font-size: 1.15rem;
+      line-height: 1.9;
+      margin-bottom: 14px;
+    }
+    .passage .hl {
+      background: #fef08a;
+      border-radius: 6px;
+      padding: 1px 4px;
+    }
+    .tray, .bank {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      min-height: 56px;
+      padding: 12px;
+      border-radius: 16px;
+      margin-bottom: 12px;
+    }
+    .tray {
+      background: #fff7ed;
+      border: 2px dashed #fdba74;
+    }
+    .bank {
+      background: #f1f5f9;
+      border: 2px solid #e2e8f0;
+    }
+    .word-chip {
+      background: #fff;
+      border: 2px solid #94a3b8;
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-size: 1.1rem;
+      font-weight: 700;
+    }
+    .canvas-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      margin: 12px 0;
+    }
+    canvas {
+      width: 260px;
+      height: 260px;
+      max-width: 100%;
+      touch-action: none;
+      background: #fff;
+      border: 3px solid #334155;
+      border-radius: 20px;
+    }
+    .feedback {
+      margin-top: 16px;
+      padding: 14px 16px;
+      border-radius: 16px;
+      font-weight: 700;
+      line-height: 1.6;
+    }
+    .feedback.ok { background: #dcfce7; color: #14532d; }
+    .feedback.ng { background: #ffe4e6; color: #881337; }
+    .footer-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 18px;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div class="brand">
+        <h1>しょうがく1ねんせい こくごミニテスト</h1>
+        <p>かんじ・ぶんづくり・たんぶんどっかい・ことばのきまり</p>
+      </div>
+      <div class="stats">
+        <div class="pill">⭐ <span id="starCount">0</span></div>
+        <button class="btn-ghost" id="soundBtn" type="button">おと: ON</button>
+      </div>
+    </header>
+
+    <main class="card" id="view"></main>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "kokugo_g1_minitest_v1";
+    const state = loadState();
+    let soundOn = true;
+    let session = null;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (_) {}
+      return { stars: 0, clears: { kanji: 0, sentence: 0, reading: 0, grammar: 0 } };
+    }
+    function saveState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) {}
+    }
+
+    function playTone(freq, dur = 0.14) {
+      if (!soundOn) return;
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        const ctx = new AudioCtx();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.value = freq;
+        gain.gain.setValueAtTime(0.12, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + dur);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + dur);
+      } catch (_) {}
+    }
+
+    const BANK = {
+      kanjiChoice: [
+        { id: "kc1", prompt: "おおきな「山」の よみかたは？", choices: ["やま", "かわ", "そら"], ans: 0, note: "「山」は やま と よみます。" },
+        { id: "kc2", prompt: "つめたい「水」を のむ。", choices: ["みず", "ひ", "つき"], ans: 0, note: "「水」は みず と よみます。" },
+        { id: "kc3", prompt: "あかい「花」が さいた。", choices: ["はな", "いぬ", "き"], ans: 0, note: "「花」は はな と よみます。" },
+        { id: "kc4", prompt: "おおきい（　）に あう かんじは？", choices: ["木", "目", "手"], ans: 0, note: "おおきい木（き）ですね。" },
+        { id: "kc5", prompt: "あかい（　）に あう かんじは？", choices: ["火", "口", "田"], ans: 0, note: "あかい火（ひ）ですね。" },
+        { id: "kc6", prompt: "「空」の よみかたは？", choices: ["そら", "うみ", "もり"], ans: 0, note: "「空」は そら と よみます。" },
+        { id: "kc7", prompt: "「雨」が ふってきた。", choices: ["あめ", "かぜ", "ゆき"], ans: 0, note: "「雨」は あめ と よみます。" },
+        { id: "kc8", prompt: "きれいな（　）に あう かんじは？", choices: ["川", "石", "土"], ans: 0, note: "きれいな川（かわ）ですね。" },
+        { id: "kc9", prompt: "「月」が きれい。", choices: ["つき", "ほし", "ひ"], ans: 0, note: "「月」は つき と よみます。" },
+        { id: "kc10", prompt: "しろい（　）に あう かんじは？", choices: ["玉", "円", "糸"], ans: 0, note: "しろい玉（たま）ですね。" }
+      ],
+      kanjiWrite: [
+        { id: "kw1", char: "山", reading: "やま", hint: "3かく。まん中を たかく かこう。" },
+        { id: "kw2", char: "川", reading: "かわ", hint: "3かく。ながれる せんを ならべるよ。" },
+        { id: "kw3", char: "木", reading: "き", hint: "4かく。よこぼう・たてぼう・はらい。" },
+        { id: "kw4", char: "空", reading: "そら", hint: "8かく。うかんむりの したに 工。" },
+        { id: "kw5", char: "火", reading: "ひ", hint: "4かく。まんなかの 点を わすれずに。" },
+        { id: "kw6", char: "月", reading: "つき", hint: "4かく。なかは よこぼう 2ほん。" }
+      ],
+      sentence: [
+        { id: "s1", parts: ["いぬが", "にわで", "ほえる。"], note: "「だれが（いぬが）」「どこで（にわで）」「どうした（ほえる）」の じゅんばん。" },
+        { id: "s2", parts: ["うさぎが", "にんじんを", "たべる。"], note: "「〜を」の まえに たべるものを おきます。" },
+        { id: "s3", parts: ["ぼくは", "がっこうへ", "いく。"], note: "「だれは」「どこへ」「どうする」の じゅんばん。" },
+        { id: "s4", parts: ["とりさんが", "そらを", "とぶ。"], note: "そらを とぶのは とりさん。" },
+        { id: "s5", parts: ["ねこが", "ひなたで", "ねる。"], note: "ひなたで ねる ねこ。" },
+        { id: "s6", parts: ["ともだちと", "こうえんで", "あそぶ。"], note: "「だれと」「どこで」「なにをする」の じゅんばん。" }
+      ],
+      reading: [
+        {
+          id: "r1",
+          lines: [
+            "けんたは こうえんで ボールを けりました。",
+            "ボールは おおきな 木の したまで ころがりました。",
+            "けんたは にこにこして とりに いきました。"
+          ],
+          highlightLine: 2,
+          question: "けんたは どんな きもち でしたか？",
+          choices: ["うれしい・たのしい", "おこっている", "こわい"],
+          ans: 0,
+          note: "「にこにこして」から うれしい きもちが わかります。"
+        },
+        {
+          id: "r2",
+          lines: [
+            "あさ、みこは ちゃわんを もって ごはんを たべました。",
+            "「おいしいね」と おかあさんに いいました。",
+            "それから ぼうしを かぶって でかけました。"
+          ],
+          highlightLine: 0,
+          question: "みこは なにを たべましたか？",
+          choices: ["ごはん", "パン", "りんご"],
+          ans: 0,
+          note: "1ぎょうめに「ごはんを たべました」と かいてあります。"
+        },
+        {
+          id: "r3",
+          lines: [
+            "ゆうがた、そらが あかく そまりました。",
+            "りくは 「もう かえる じかんだ」と いいました。",
+            "おうちへ いそいで かえりました。"
+          ],
+          highlightLine: 2,
+          question: "りくは どこへ かえりましたか？",
+          choices: ["おうち", "うみ", "としょかん"],
+          ans: 0,
+          note: "3ぎょうめに「おうちへ いそいで かえりました」と あります。"
+        },
+        {
+          id: "r4",
+          lines: [
+            "あめが ふって きました。",
+            "はなこは かさを さして あるきました。",
+            "くつは ぬれませんでした。"
+          ],
+          highlightLine: 1,
+          question: "はなこは なにを しましたか？",
+          choices: ["かさを さして あるいた", "はしって にげた", "およいだ"],
+          ans: 0,
+          note: "2ぎょうめに「かさを さして あるきました」と あります。"
+        }
+      ],
+      grammar: [
+        { id: "g1", kind: "じょし", prompt: "きょう（　） いい てんきです。", choices: ["は", "わ", "へ"], ans: 0, note: "「きょうは」の ように、かくときは「は」を つかいます。" },
+        { id: "g2", kind: "じょし", prompt: "がっこう（　） いきます。", choices: ["へ", "え", "を"], ans: 0, note: "むかう ほうこうは「へ」と かきます。" },
+        { id: "g3", kind: "じょし", prompt: "ほん（　） よみます。", choices: ["を", "は", "と"], ans: 0, note: "「ほんを よむ」の「を」です。" },
+        { id: "g4", kind: "じょし", prompt: "いもうと（　） うたう。", choices: ["と", "を", "へ"], ans: 0, note: "いっしょに するときは「と」です。" },
+        { id: "g5", kind: "ちょうおん", prompt: "ただしい かきかたは どれ？", choices: ["プール", "プウル", "プル"], ans: 0, note: "のばす おとは「ー」で かきます。" },
+        { id: "g6", kind: "ちょうおん", prompt: "ただしい かきかたは どれ？", choices: ["ケーキ", "ケエキ", "ケキ"], ans: 0, note: "「ケーキ」は「ー」を つかいます。" },
+        { id: "g7", kind: "ちょうおん", prompt: "ただしい かきかたは どれ？", choices: ["ノート", "ノオト", "ノト"], ans: 0, note: "「ノート」は「ー」を つかいます。" },
+        { id: "g8", kind: "ちょうおん", prompt: "ただしい かきかたは どれ？", choices: ["ジュース", "ジュウス", "ジュス"], ans: 0, note: "「ジュース」は「ー」を つかいます。" }
+      ]
+    };
+
+    function shuffle(arr) {
+      const a = arr.slice();
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function buildQuestions(mode, count, kanjiStyle, subset = null) {
+      if (subset) return subset.slice();
+      if (mode === "kanji") {
+        if (kanjiStyle === "write") {
+          return shuffle(BANK.kanjiWrite).slice(0, Math.min(count, BANK.kanjiWrite.length)).map(q => ({ type: "kanjiWrite", ...q }));
+        }
+        return shuffle(BANK.kanjiChoice).slice(0, Math.min(count, BANK.kanjiChoice.length)).map(q => ({ type: "kanjiChoice", ...q }));
+      }
+      if (mode === "sentence") {
+        return shuffle(BANK.sentence).slice(0, Math.min(count, BANK.sentence.length)).map(q => ({ type: "sentence", ...q }));
+      }
+      if (mode === "reading") {
+        return shuffle(BANK.reading).slice(0, Math.min(count, BANK.reading.length)).map(q => ({ type: "reading", ...q }));
+      }
+      const joshi = shuffle(BANK.grammar.filter(x => x.kind === "じょし"));
+      const choon = shuffle(BANK.grammar.filter(x => x.kind === "ちょうおん"));
+      const mixed = [];
+      for (let i = 0; i < count; i++) {
+        const pick = i % 2 === 0 ? joshi[Math.floor(i / 2) % joshi.length] : choon[Math.floor(i / 2) % choon.length];
+        mixed.push({ type: "grammar", ...pick });
+      }
+      return shuffle(mixed);
+    }
+
+    function updateHeader() {
+      document.getElementById("starCount").textContent = state.stars;
+      document.getElementById("soundBtn").textContent = soundOn ? "おと: ON" : "おと: OFF";
+    }
+
+    document.getElementById("soundBtn").addEventListener("click", () => {
+      soundOn = !soundOn;
+      updateHeader();
+    });
+
+    function renderHome(selectedMode = "kanji", count = 5, kanjiStyle = "choice") {
+      session = null;
+      const view = document.getElementById("view");
+      const modes = [
+        { id: "kanji", title: "かんじ", desc: "えらぶ・かく を きりかえ", meta: `クリア ${state.clears.kanji}かい` },
+        { id: "sentence", title: "ぶんづくり", desc: "ことばカードを ならべかえ", meta: `クリア ${state.clears.sentence}かい` },
+        { id: "reading", title: "たんぶんどっかい", desc: "みじかい おはなし＋ヒント", meta: `クリア ${state.clears.reading}かい` },
+        { id: "grammar", title: "ことばのきまり", desc: "じょし＋ちょうおん ミックス", meta: `クリア ${state.clears.grammar}かい` }
+      ];
+      view.innerHTML = `
+        <h2 style="margin:0 0 6px;">モードを えらぼう</h2>
+        <p style="margin:0 0 12px;color:var(--muted);">ミニテスト形式で すすむよ。</p>
+        <div class="mode-grid">
+          ${modes.map(m => `
+            <button class="mode-btn ${m.id === selectedMode ? "active" : ""}" data-mode="${m.id}" type="button">
+              <span class="title">${m.title}</span>
+              <span class="desc">${m.desc}</span>
+              <span class="meta">${m.meta}</span>
+            </button>
+          `).join("")}
+        </div>
+        <div class="row">
+          <span style="font-weight:700;">もんだいすう:</span>
+          <div class="seg" id="countSeg">
+            <button type="button" data-count="5" class="${count === 5 ? "active" : ""}">5もん</button>
+            <button type="button" data-count="10" class="${count === 10 ? "active" : ""}">10もん</button>
+          </div>
+          ${selectedMode === "kanji" ? `
+            <span style="font-weight:700;margin-left:8px;">ときかた:</span>
+            <div class="seg" id="kanjiSeg">
+              <button type="button" data-k="choice" class="${kanjiStyle === "choice" ? "active" : ""}">えらぶ</button>
+              <button type="button" data-k="write" class="${kanjiStyle === "write" ? "active" : ""}">ゆびでかく</button>
+            </div>
+          ` : ""}
+        </div>
+        <button class="btn-primary" id="startBtn" type="button">ミニテストを はじめる</button>
+      `;
+      let curMode = selectedMode;
+      let curCount = count;
+      let curKanji = kanjiStyle;
+      view.querySelectorAll(".mode-btn").forEach(btn => {
+        btn.addEventListener("click", () => renderHome(btn.dataset.mode, curCount, curKanji));
+      });
+      view.querySelectorAll("#countSeg button").forEach(btn => {
+        btn.addEventListener("click", () => {
+          curCount = Number(btn.dataset.count);
+          renderHome(curMode, curCount, curKanji);
+        });
+      });
+      view.querySelectorAll("#kanjiSeg button").forEach(btn => {
+        btn.addEventListener("click", () => {
+          curKanji = btn.dataset.k;
+          renderHome(curMode, curCount, curKanji);
+        });
+      });
+      document.getElementById("startBtn").addEventListener("click", () => {
+        const qs = buildQuestions(curMode, curCount, curKanji);
+        session = { mode: curMode, count: curCount, kanjiStyle: curKanji, questions: qs, index: 0, results: [], isReview: false };
+        renderQuestion();
+      });
+    }
+
+    function renderQuestion() {
+      const q = session.questions[session.index];
+      const view = document.getElementById("view");
+      const label = session.isReview ? "ふくしゅう" : "ミニテスト";
+      let body = "";
+
+      if (q.type === "kanjiChoice" || q.type === "grammar") {
+        body = `
+          <div class="prompt">${q.prompt}</div>
+          <div class="choices">
+            ${q.choices.map((c, i) => `<button class="choice-btn" data-i="${i}" type="button">${c}</button>`).join("")}
+          </div>
+        `;
+      } else if (q.type === "sentence") {
+        body = `
+          <div class="prompt">ことばカードを ただしい じゅんばんに ならべよう。</div>
+          <div class="tray" id="tray"></div>
+          <div class="bank" id="bank"></div>
+          <div class="row">
+            <button class="btn-ghost" id="undoBtn" type="button">1つ もどす</button>
+            <button class="btn-ghost" id="resetBtn" type="button">やりなおす</button>
+            <button class="btn-primary" id="checkBtn" type="button">こたえあわせ</button>
+          </div>
+        `;
+      } else if (q.type === "reading") {
+        body = `
+          <div class="passage" id="passage">
+            ${q.lines.map((line, i) => `<div data-line="${i}">${line}</div>`).join("")}
+          </div>
+          <div class="prompt">${q.question}</div>
+          <div class="choices">
+            ${q.choices.map((c, i) => `<button class="choice-btn" data-i="${i}" type="button">${c}</button>`).join("")}
+          </div>
+        `;
+      } else if (q.type === "kanjiWrite") {
+        body = `
+          <div class="prompt">「${q.reading}」を ゆびで かいてみよう。（${q.hint}）</div>
+          <div class="canvas-wrap">
+            <canvas id="pad" width="260" height="260"></canvas>
+            <div class="row">
+              <button class="btn-ghost" id="guideBtn" type="button">おてほん: ON</button>
+              <button class="btn-ghost" id="clearPadBtn" type="button">けす</button>
+            </div>
+            <div class="row">
+              <button class="btn-primary" id="selfOkBtn" type="button">できた！</button>
+              <button class="btn-ghost" id="selfNgBtn" type="button">むずかしかった</button>
+            </div>
+          </div>
+        `;
+      }
+
+      view.innerHTML = `
+        <div class="progress">${label} ${session.index + 1} / ${session.questions.length}</div>
+        ${body}
+        <div id="feedback"></div>
+        <div class="footer-actions">
+          <button class="btn-ghost" id="homeBtn" type="button">もどる</button>
+          <button class="btn-primary" id="nextBtn" type="button" style="display:none;">つぎへ</button>
+        </div>
+      `;
+
+      document.getElementById("homeBtn").addEventListener("click", () => renderHome(session.mode, session.count, session.kanjiStyle));
+      const nextBtn = document.getElementById("nextBtn");
+      nextBtn.addEventListener("click", () => {
+        session.index++;
+        if (session.index < session.questions.length) renderQuestion();
+        else renderResult();
+      });
+
+      const showFeedback = (ok, text) => {
+        const fb = document.getElementById("feedback");
+        fb.className = `feedback ${ok ? "ok" : "ng"}`;
+        fb.textContent = text;
+        playTone(ok ? 660 : 240, ok ? 0.16 : 0.22);
+        nextBtn.style.display = "inline-block";
+      };
+
+      if (q.type === "kanjiChoice" || q.type === "grammar" || q.type === "reading") {
+        let answered = false;
+        view.querySelectorAll(".choice-btn").forEach(btn => {
+          btn.addEventListener("click", () => {
+            if (answered) return;
+            answered = true;
+            const pick = Number(btn.dataset.i);
+            const ok = pick === q.ans;
+            view.querySelectorAll(".choice-btn").forEach((b, i) => {
+              if (i === q.ans) b.classList.add("correct");
+              else if (i === pick && !ok) b.classList.add("wrong");
+            });
+            if (!ok && q.type === "reading") {
+              const target = document.querySelector(`#passage [data-line="${q.highlightLine}"]`);
+              if (target) target.classList.add("hl");
+            }
+            session.results.push({ q, ok });
+            showFeedback(ok, (ok ? "せいかい！" : "ざんねん！") + " " + q.note);
+          });
+        });
+      } else if (q.type === "sentence") {
+        const tray = document.getElementById("tray");
+        const bank = document.getElementById("bank");
+        let picked = [];
+        let pool = shuffle(q.parts.map((text, idx) => ({ text, idx })));
+        let done = false;
+
+        const draw = () => {
+          tray.innerHTML = "";
+          bank.innerHTML = "";
+          picked.forEach((item, i) => {
+            const chip = document.createElement("button");
+            chip.type = "button";
+            chip.className = "word-chip";
+            chip.textContent = item.text;
+            chip.addEventListener("click", () => {
+              if (done) return;
+              pool.push(picked.splice(i, 1)[0]);
+              draw();
+            });
+            tray.appendChild(chip);
+          });
+          pool.forEach((item, i) => {
+            const chip = document.createElement("button");
+            chip.type = "button";
+            chip.className = "word-chip";
+            chip.textContent = item.text;
+            chip.addEventListener("click", () => {
+              if (done) return;
+              picked.push(pool.splice(i, 1)[0]);
+              draw();
+            });
+            bank.appendChild(chip);
+          });
+        };
+        draw();
+
+        document.getElementById("undoBtn").addEventListener("click", () => {
+          if (done || !picked.length) return;
+          pool.push(picked.pop());
+          draw();
+        });
+        document.getElementById("resetBtn").addEventListener("click", () => {
+          if (done) return;
+          pool = pool.concat(picked);
+          picked = [];
+          draw();
+        });
+        document.getElementById("checkBtn").addEventListener("click", () => {
+          if (done) return;
+          done = true;
+          const ok = picked.length === q.parts.length && picked.every((x, i) => x.text === q.parts[i]);
+          session.results.push({ q, ok });
+          showFeedback(ok, (ok ? "せいかい！" : `こたえは「${q.parts.join(" ")}」だよ。`) + " " + q.note);
+        });
+      } else if (q.type === "kanjiWrite") {
+        const canvas = document.getElementById("pad");
+        const ctx = canvas.getContext("2d");
+        let showGuide = true;
+        let drawing = false;
+        let strokes = [];
+        let curStroke = [];
+
+        const redraw = () => {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          ctx.save();
+          ctx.strokeStyle = "#cbd5e1";
+          ctx.setLineDash([6, 6]);
+          ctx.beginPath();
+          ctx.moveTo(canvas.width / 2, 0); ctx.lineTo(canvas.width / 2, canvas.height);
+          ctx.moveTo(0, canvas.height / 2); ctx.lineTo(canvas.width, canvas.height / 2);
+          ctx.stroke();
+          ctx.restore();
+
+          if (showGuide) {
+            ctx.save();
+            ctx.fillStyle = "rgba(148, 163, 184, 0.25)";
+            ctx.font = "bold 170px 'Hiragino Maru Gothic ProN', sans-serif";
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+            ctx.fillText(q.char, canvas.width / 2, canvas.height / 2 + 8);
+            ctx.restore();
+          }
+
+          ctx.strokeStyle = "#0f172a";
+          ctx.lineWidth = 14;
+          ctx.lineCap = "round";
+          ctx.lineJoin = "round";
+          for (const st of strokes.concat(curStroke.length ? [curStroke] : [])) {
+            if (!st.length) continue;
+            ctx.beginPath();
+            ctx.moveTo(st[0].x, st[0].y);
+            for (let i = 1; i < st.length; i++) ctx.lineTo(st[i].x, st[i].y);
+            ctx.stroke();
+          }
+        };
+        redraw();
+
+        const pos = e => {
+          const r = canvas.getBoundingClientRect();
+          return {
+            x: (e.clientX - r.left) * (canvas.width / r.width),
+            y: (e.clientY - r.top) * (canvas.height / r.height)
+          };
+        };
+        canvas.addEventListener("pointerdown", e => { drawing = true; curStroke = [pos(e)]; redraw(); });
+        canvas.addEventListener("pointermove", e => { if (!drawing) return; curStroke.push(pos(e)); redraw(); });
+        const endStroke = () => { if (!drawing) return; drawing = false; if (curStroke.length) strokes.push(curStroke); curStroke = []; redraw(); };
+        canvas.addEventListener("pointerup", endStroke);
+        canvas.addEventListener("pointercancel", endStroke);
+
+        document.getElementById("guideBtn").addEventListener("click", e => {
+          showGuide = !showGuide;
+          e.target.textContent = `おてほん: ${showGuide ? "ON" : "OFF"}`;
+          redraw();
+        });
+        document.getElementById("clearPadBtn").addEventListener("click", () => { strokes = []; curStroke = []; redraw(); });
+
+        let judged = false;
+        const finishSelf = ok => {
+          if (judged) return;
+          judged = true;
+          session.results.push({ q, ok });
+          showFeedback(ok, (ok ? "よく かけたね！" : `おてほん「${q.char}」を みて もういちど れんしゅうしよう。`) + " " + q.hint);
+        };
+        document.getElementById("selfOkBtn").addEventListener("click", () => finishSelf(true));
+        document.getElementById("selfNgBtn").addEventListener("click", () => finishSelf(false));
+      }
+    }
+
+    function renderResult() {
+      const okCount = session.results.filter(r => r.ok).length;
+      const total = session.results.length;
+      const wrongQs = session.results.filter(r => !r.ok).map(r => r.q);
+      const earned = okCount;
+      state.stars += earned;
+      if (okCount === total && total > 0 && !session.isReview) {
+        state.clears[session.mode] = (state.clears[session.mode] || 0) + 1;
+      }
+      saveState();
+      updateHeader();
+
+      const view = document.getElementById("view");
+      view.innerHTML = `
+        <h2 style="margin:0 0 8px;">けっか</h2>
+        <p style="font-size:1.3rem;font-weight:800;margin:0 0 12px;">${total}もんちゅう ${okCount}もん せいかい！（⭐ +${earned}）</p>
+        <div class="row">
+          ${wrongQs.length ? `<button class="btn-primary" id="retryWrongBtn" type="button">まちがえた もんだいだけ もういちど（${wrongQs.length}もん）</button>` : `<span style="color:var(--green);font-weight:800;">ぜんもん せいかい！すごい！</span>`}
+          <button class="btn-ghost" id="backHomeBtn" type="button">モードえらびに もどる</button>
+        </div>
+      `;
+      if (wrongQs.length) {
+        document.getElementById("retryWrongBtn").addEventListener("click", () => {
+          session = { ...session, questions: wrongQs, index: 0, results: [], isReview: true };
+          renderQuestion();
+        });
+      }
+      document.getElementById("backHomeBtn").addEventListener("click", () => renderHome(session.mode, session.count, session.kanjiStyle));
+    }
+
+    updateHeader();
+    renderHome();
+  </script>
+</body>
+</html>
