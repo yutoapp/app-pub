@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>しょうがく1ねんせい こくごミニテスト</title>
+  <style>
+    :root {
+      --bg: #fff9ec;
+      --card: #ffffff;
+      --ink: #24303c;
+      --muted: #607080;
+      --accent: #ff8a3d;
+      --accent-dark: #e06b1d;
+      --blue: #3b82f6;
+      --green: #16a34a;
+      --red: #e11d48;
+      --border: #e6dcc8;
+      --shadow: 0 8px 24px rgba(36, 48, 60, 0.08);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Hiragino Maru Gothic ProN", "BIZ UDPGothic", "Meiryo", sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      min-height: 100vh;
+    }
+    .app {
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 16px 16px 48px;
+    }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--card);
+      border: 2px solid var(--border);
+      border-radius: 20px;
+      padding: 14px 18px;
+      box-shadow: var(--shadow);
+      margin-bottom: 16px;
+    }
+    .brand h1 {
+      margin: 0;
+      font-size: 1.25rem;
+    }
+    .brand p {
+      margin: 2px 0 0;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+    .stats {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .pill {
+      background: #fff3d6;
+      border: 1.5px solid #f5cf76;
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-weight: 700;
+      font-size: 0.95rem;
+    }
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: none;
+      border-radius: 14px;
+      transition: transform 0.08s ease, opacity 0.15s ease;
+    }
+    button:active { transform: scale(0.97); }
+    .btn-ghost {
+      background: #f1f5f9;
+      color: var(--ink);
+      padding: 8px 12px;
+      font-weight: 700;
+      font-size: 0.9rem;
+    }
+    .card {
+      background: var(--card);
+      border: 2px solid var(--border);
+      border-radius: 24px;
+      padding: 22px;
+      box-shadow: var(--shadow);
+    }
+    .mode-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+      margin: 16px 0 20px;
+    }
+    .mode-btn {
+      text-align: left;
+      padding: 16px;
+      background: #fffdf8;
+      border: 2px solid var(--border);
+      border-radius: 18px;
+    }
+    .mode-btn.active {
+      border-color: var(--accent);
+      background: #fff2e6;
+    }
+    .mode-btn .title { font-size: 1.15rem; font-weight: 800; display: block; }
+    .mode-btn .desc { font-size: 0.85rem; color: var(--muted); display: block; margin-top: 4px; }
+    .mode-btn .meta { font-size: 0.8rem; color: var(--accent-dark); font-weight: 700; display: block; margin-top: 8px; }
+    .row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+    .seg {
+      display: inline-flex;
+      background: #f3efe6;
+      padding: 4px;
+      border-radius: 14px;
+      gap: 4px;
+    }
+    .seg button {
+      background: transparent;
+      padding: 8px 14px;
+      font-weight: 700;
+      border-radius: 10px;
+    }
+    .seg button.active {
+      background: var(--card);
+      box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+    }
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+      font-weight: 800;
+      font-size: 1.05rem;
+      padding: 12px 24px;
+    }
+    .btn-primary:hover { background: var(--accent-dark); }
+    .progress {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+    .prompt {
+      font-size: 1.35rem;
+      font-weight: 800;
+      line-height: 1.6;
+      margin: 8px 0 16px;
+    }
+    .choices {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+    .choice-btn {
+      text-align: left;
+      padding: 14px 18px;
+      font-size: 1.15rem;
+      font-weight: 700;
+      background: #f8fafc;
+      border: 2px solid #cbd5e1;
+      border-radius: 16px;
+    }
+    .choice-btn.correct { background: #dcfce7; border-color: var(--green); color: #14532d; }
+    .choice-btn.wrong { background: #ffe4e6; border-color: var(--red); color: #881337; }
+    .passage {
+      background: #f8fafc;
+      border: 2px solid #dbeafe;
+      border-radius: 18px;
+      padding: 16px;
+      font-size: 1.15rem;
+      line-height: 1.9;
+      margin-bottom: 14px;
+    }
+    .passage .hl {
+      background: #fef08a;
+      border-radius: 6px;
+      padding: 1px 4px;
+    }
+    .tray, .bank {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      min-height: 56px;
+      padding: 12px;
+      border-radius: 16px;
+      margin-bottom: 12px;
+    }
+    .tray {
+      background: #fff7ed;
+      border: 2px dashed #fdba74;
+    }
+    .bank {
+      background: #f1f5f9;
+      border: 2px solid #e2e8f0;
+    }
+    .word-chip {
+      background: #fff;
+      border: 2px solid #94a3b8;
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-size: 1.1rem;
+      font-weight: 700;
+    }
+    .canvas-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      margin: 12px 0;
+    }
+    canvas {
+      width: 260px;
+      height: 260px;
+      max-width: 100%;
+      touch-action: none;
+      background: #fff;
+      border: 3px solid #334155;
+      border-radius: 20px;
+    }
+    .feedback {
+      margin-top: 16px;
+      padding: 14px 16px;
+      border-radius: 16px;
+      font-weight: 700;
+      line-height: 1.6;
+    }
+    .feedback.ok { background: #dcfce7; color: #14532d; }
+    .feedback.ng { background: #ffe4e6; color: #881337; }
+    .footer-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 18px;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div class="brand">
+        <h1>しょうがく1ねんせい こくごミニテスト</h1>
+        <p>かんじ・ぶんづくり・たんぶんどっかい・ことばのきまり</p>
+      </div>
+      <div class="stats">
+        <div class="pill">⭐ <span id="starCount">0</span></div>
+        <button class="btn-ghost" id="soundBtn" type="button">おと: ON</button>
+      </div>
+    </header>
+
+    <main class="card" id="view"></main>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "kokugo_g1_minitest_v1";
+    const state = loadState();
+    let soundOn = true;
+    let session = null;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (_) {}
+      return { stars: 0, clears: { kanji: 0, sentence: 0, reading: 0, grammar: 0 } };
+    }
+    function saveState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) {}
+    }
+
+    function playTone(freq, dur = 0.14) {
+      if (!soundOn) return;
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        const ctx = new AudioCtx();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.value = freq;
