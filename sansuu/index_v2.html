@@ -1,0 +1,832 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#4A90E2">
+<title>さんすうドリル</title>
+<style>
+  :root {
+    --primary: #4A90E2;
+    --primary-dark: #357ABD;
+    --success: #2ECC71;
+    --danger: #E74C3C;
+    --bg: #F4F7FB;
+    --card: #FFFFFF;
+    --text: #2C3E50;
+    --muted: #7F8C8D;
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    height: 100%;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Hiragino Maru Gothic ProN", "Yu Gothic", sans-serif;
+    user-select: none;
+  }
+
+  .app {
+    max-width: 480px;
+    height: 100dvh;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    background: var(--card);
+    box-shadow: 0 0 20px rgba(0,0,0,0.06);
+  }
+
+  .screen {
+    display: none;
+    flex-direction: column;
+    height: 100%;
+    padding: 16px;
+    overflow-y: auto;
+  }
+
+  .screen.active {
+    display: flex;
+  }
+
+  /* 共通ヘッダー */
+  .header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-bottom: 10px;
+    flex-shrink: 0;
+  }
+
+  .title {
+    font-size: 22px;
+    font-weight: 800;
+    color: var(--primary);
+    margin: 0;
+  }
+
+  .badge {
+    background: #EAF2FD;
+    color: var(--primary-dark);
+    font-size: 13px;
+    font-weight: 700;
+    padding: 5px 10px;
+    border-radius: 999px;
+  }
+
+  /* ホーム画面 */
+  .stats-box {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin: 6px 0 12px;
+  }
+
+  .stat-card {
+    background: var(--bg);
+    border-radius: 14px;
+    padding: 10px;
+    text-align: center;
+  }
+
+  .stat-num {
+    font-size: 24px;
+    font-weight: 800;
+    color: var(--primary-dark);
+  }
+
+  .stat-label {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+
+  .section-label {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--muted);
+    margin: 10px 0 6px;
+  }
+
+  .grid-3 {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+  }
+
+  .grid-2 {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+  }
+
+  .option-btn {
+    border: 2px solid #DCE5F0;
+    background: #fff;
+    color: var(--text);
+    border-radius: 12px;
+    padding: 10px 6px;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.1s;
+  }
+
+  .option-btn.selected {
+    border-color: var(--primary);
+    background: #EAF2FD;
+    color: var(--primary-dark);
+  }
+
+  .start-area {
+    margin-top: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding-top: 14px;
+    flex-shrink: 0;
+  }
+
+  .btn-main {
+    border: none;
+    border-radius: 16px;
+    padding: 15px;
+    font-size: 19px;
+    font-weight: 800;
+    background: var(--primary);
+    color: #fff;
+    cursor: pointer;
+    box-shadow: 0 4px 0 var(--primary-dark);
+  }
+
+  .btn-main:active {
+    transform: translateY(3px);
+    box-shadow: 0 1px 0 var(--primary-dark);
+  }
+
+  .btn-review {
+    border: 2px solid #F39C12;
+    border-radius: 14px;
+    padding: 11px;
+    font-size: 14px;
+    font-weight: 700;
+    background: #FEF6E7;
+    color: #C87F0A;
+    cursor: pointer;
+  }
+
+  .btn-review:disabled {
+    opacity: 0.45;
+    cursor: default;
+  }
+
+  /* プレイ画面 */
+  .play-screen {
+    padding: 12px 12px 10px;
+    overflow: hidden;
+  }
+
+  .icon-btn {
+    border: none;
+    background: var(--bg);
+    color: var(--text);
+    font-size: 14px;
+    font-weight: 700;
+    padding: 8px 12px;
+    border-radius: 10px;
+    cursor: pointer;
+  }
+
+  .progress-wrap {
+    height: 8px;
+    background: #E6ECF5;
+    border-radius: 999px;
+    overflow: hidden;
+    margin-bottom: 10px;
+    flex-shrink: 0;
+  }
+
+  .progress-bar {
+    height: 100%;
+    width: 0%;
+    background: var(--primary);
+    transition: width 0.25s ease;
+  }
+
+  .question-area {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    position: relative;
+    background: var(--bg);
+    border-radius: 20px;
+    margin-bottom: 10px;
+    padding: 16px 10px;
+  }
+
+  .formula {
+    font-size: clamp(32px, 9.5vw, 50px);
+    font-weight: 800;
+    letter-spacing: 1px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    text-align: center;
+    line-height: 1.3;
+  }
+
+  .formula.three-terms {
+    font-size: clamp(28px, 8vw, 42px);
+  }
+
+  .answer-box {
+    min-width: 78px;
+    height: 58px;
+    border-bottom: 4px solid var(--primary);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--primary-dark);
+    padding: 0 8px;
+    background: rgba(255,255,255,0.7);
+    border-radius: 10px 10px 0 0;
+  }
+
+  .feedback {
+    height: 36px;
+    margin-top: 12px;
+    font-size: 20px;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .feedback.ok { color: var(--success); }
+  .feedback.ng { color: var(--danger); }
+
+  /* テンキー */
+  .keypad {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    flex-shrink: 0;
+  }
+
+  .key {
+    height: 58px;
+    border: none;
+    border-radius: 14px;
+    background: #F1F4F9;
+    color: var(--text);
+    font-size: 25px;
+    font-weight: 800;
+    cursor: pointer;
+    box-shadow: 0 3px 0 #D5DCE6;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .key:active {
+    transform: translateY(2px);
+    box-shadow: 0 1px 0 #D5DCE6;
+    background: #E2E9F3;
+  }
+
+  .key-del {
+    background: #FDECEC;
+    color: var(--danger);
+    font-size: 17px;
+    box-shadow: 0 3px 0 #F2C7C7;
+  }
+
+  .key-ok {
+    background: var(--success);
+    color: #fff;
+    font-size: 18px;
+    box-shadow: 0 3px 0 #239B56;
+  }
+
+  .key-ok:active {
+    box-shadow: 0 1px 0 #239B56;
+    background: #27AE60;
+  }
+
+  /* 結果画面 */
+  .result-hero {
+    text-align: center;
+    padding: 20px 10px;
+    background: var(--bg);
+    border-radius: 20px;
+    margin: 10px 0 16px;
+  }
+
+  .result-score {
+    font-size: 46px;
+    font-weight: 900;
+    color: var(--primary-dark);
+  }
+
+  .result-msg {
+    font-size: 18px;
+    font-weight: 700;
+    margin-top: 6px;
+  }
+
+  .miss-list {
+    flex: 1;
+    overflow-y: auto;
+    border: 1px solid #E6ECF5;
+    border-radius: 14px;
+    padding: 10px;
+  }
+
+  .miss-item {
+    display: flex;
+    justify-content: space-between;
+    padding: 10px 8px;
+    border-bottom: 1px dashed #E6ECF5;
+    font-size: 18px;
+    font-weight: 700;
+  }
+
+  .miss-item:last-child {
+    border-bottom: none;
+  }
+
+  .miss-ans {
+    color: var(--success);
+  }
+
+  .result-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 14px;
+  }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- ホーム画面 -->
+  <section id="homeScreen" class="screen active">
+    <div class="header">
+      <h1 class="title">さんすうドリル</h1>
+      <span class="badge" id="challengeBadge">10もんチャレンジ</span>
+    </div>
+
+    <div class="stats-box">
+      <div class="stat-card">
+        <div class="stat-num" id="totalCorrect">0</div>
+        <div class="stat-label">これまでに せいかい</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num" id="bestStreak">0</div>
+        <div class="stat-label">さいこう れんぞく</div>
+      </div>
+    </div>
+
+    <div class="section-label">けいさんの しゅるい</div>
+    <div class="grid-3" id="modeGroup">
+      <button class="option-btn selected" data-mode="add">たしざん</button>
+      <button class="option-btn" data-mode="sub">ひきざん</button>
+      <button class="option-btn" data-mode="mix">ミックス</button>
+    </div>
+
+    <div class="section-label">かずの かず（いくつ けいさん？）</div>
+    <div class="grid-2" id="termsGroup">
+      <button class="option-btn selected" data-terms="2">2つの かず</button>
+      <button class="option-btn" data-terms="3">3つの かず</button>
+    </div>
+
+    <div class="section-label">むずかしさ</div>
+    <div class="grid-2" id="levelGroup">
+      <button class="option-btn selected" data-level="10">10まで</button>
+      <button class="option-btn" data-level="carry">くり上がり・くり下がり</button>
+      <button class="option-btn" data-level="20">20まで</button>
+      <button class="option-btn" data-level="100">100まで</button>
+    </div>
+
+    <div class="section-label">もんだいすう</div>
+    <div class="grid-3" id="countGroup">
+      <button class="option-btn selected" data-count="10">10もん</button>
+      <button class="option-btn" data-count="20">20もん</button>
+      <button class="option-btn" data-count="30">30もん</button>
+    </div>
+
+    <div class="start-area">
+      <button class="btn-main" id="startBtn">スタート！</button>
+      <button class="btn-review" id="reviewBtn" disabled>まちがえた もんだい（0もん）</button>
+    </div>
+  </section>
+
+  <!-- プレイ画面 -->
+  <section id="playScreen" class="screen play-screen">
+    <div class="header">
+      <button class="icon-btn" id="quitBtn">← もどる</button>
+      <span class="badge" id="qCounter">1 / 10</span>
+    </div>
+
+    <div class="progress-wrap">
+      <div class="progress-bar" id="progressBar"></div>
+    </div>
+
+    <div class="question-area">
+      <div class="formula" id="formulaWrap">
+        <span id="qText">3 + 5 =</span>
+        <span class="answer-box" id="ansDisplay"></span>
+      </div>
+      <div class="feedback" id="feedback"></div>
+    </div>
+
+    <div class="keypad" id="keypad">
+      <button class="key" data-num="7">7</button>
+      <button class="key" data-num="8">8</button>
+      <button class="key" data-num="9">9</button>
+      <button class="key" data-num="4">4</button>
+      <button class="key" data-num="5">5</button>
+      <button class="key" data-num="6">6</button>
+      <button class="key" data-num="1">1</button>
+      <button class="key" data-num="2">2</button>
+      <button class="key" data-num="3">3</button>
+      <button class="key key-del" data-action="del">けす</button>
+      <button class="key" data-num="0">0</button>
+      <button class="key key-ok" data-action="ok">こたえ</button>
+    </div>
+  </section>
+
+  <!-- 結果画面 -->
+  <section id="resultScreen" class="screen">
+    <div class="header">
+      <h2 class="title">けっか はっぴょう</h2>
+    </div>
+
+    <div class="result-hero">
+      <div class="result-score" id="resultScore">10 / 10</div>
+      <div class="result-msg" id="resultMsg">ぜんもん せいかい！すごい！</div>
+    </div>
+
+    <div class="section-label" id="missTitle">まちがえた もんだい</div>
+    <div class="miss-list" id="missList"></div>
+
+    <div class="result-actions">
+      <button class="btn-main" id="retryBtn">もういちど あそぶ</button>
+      <button class="icon-btn" id="homeBtn" style="padding:14px;">ホームに もどる</button>
+    </div>
+  </section>
+
+</div>
+
+<script>
+  const STORAGE_KEY = 'sansu_drill_v2';
+
+  let state = {
+    mode: 'add',
+    terms: 2,
+    level: '10',
+    totalQ: 10,
+    questions: [],
+    currentIndex: 0,
+    input: '',
+    score: 0,
+    sessionMisses: [],
+    isLocked: false,
+    isReview: false
+  };
+
+  let stats = loadStats();
+
+  function loadStats() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('sansu_drill_v1');
+      if (raw) return JSON.parse(raw);
+    } catch (e) {}
+    return { totalCorrect: 0, currentStreak: 0, bestStreak: 0, mistakes: [] };
+  }
+
+  function saveStats() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(stats));
+    } catch (e) {}
+  }
+
+  function showScreen(id) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    if (id === 'homeScreen') updateHomeUI();
+  }
+
+  function updateHomeUI() {
+    document.getElementById('totalCorrect').textContent = stats.totalCorrect;
+    document.getElementById('bestStreak').textContent = stats.bestStreak;
+    document.getElementById('challengeBadge').textContent = `${state.totalQ}もんチャレンジ`;
+    const reviewBtn = document.getElementById('reviewBtn');
+    const count = stats.mistakes.length;
+    reviewBtn.textContent = `まちがえた もんだい（${count}もん）`;
+    reviewBtn.disabled = count === 0;
+  }
+
+  function bindOptionGroup(selector, callback) {
+    document.querySelectorAll(`${selector} .option-btn`).forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll(`${selector} .option-btn`).forEach(b => b.classList.remove('selected'));
+        btn.classList.add('selected');
+        callback(btn.dataset);
+      });
+    });
+  }
+
+  bindOptionGroup('#modeGroup', d => { state.mode = d.mode; });
+  bindOptionGroup('#termsGroup', d => { state.terms = Number(d.terms); });
+  bindOptionGroup('#levelGroup', d => { state.level = d.level; });
+  bindOptionGroup('#countGroup', d => {
+    state.totalQ = Number(d.count);
+    document.getElementById('challengeBadge').textContent = `${state.totalQ}もんチャレンジ`;
+  });
+
+  function rand(min, max) {
+    return Math.floor(Math.random() * (max - min + 1)) + min;
+  }
+
+  function pickOp(mode) {
+    if (mode === 'add') return '+';
+    if (mode === 'sub') return '-';
+    return Math.random() < 0.5 ? '+' : '-';
+  }
+
+  function generateTwoTermQuestion(mode, level) {
+    const op = pickOp(mode);
+    let a, b;
+
+    if (level === '10') {
+      if (op === '+') {
+        a = rand(1, 9);
+        b = rand(1, 10 - a);
+      } else {
+        a = rand(2, 10);
+        b = rand(1, a - 1);
+      }
+    } else if (level === 'carry') {
+      if (op === '+') {
+        a = rand(2, 9);
+        b = rand(11 - a, 9);
+      } else {
+        a = rand(11, 18);
+        const ones = a % 10;
+        b = rand(ones + 1, 9);
+      }
+    } else if (level === '20') {
+      if (op === '+') {
+        a = rand(1, 19);
+        b = rand(1, 20 - a);
+      } else {
+        a = rand(2, 20);
+        b = rand(1, a - 1);
+      }
+    } else {
+      if (op === '+') {
+        a = rand(10, 89);
+        b = rand(1, 100 - a);
+      } else {
+        a = rand(20, 99);
+        b = rand(1, a - 1);
+      }
+    }
+
+    const ans = op === '+' ? a + b : a - b;
+    const text = `${a} ${op} ${b}`;
+    return { text, ans, key: `${a}${op}${b}`, terms: 2 };
+  }
+
+  function generateThreeTermQuestion(mode, level) {
+    const maxMap = { '10': 10, 'carry': 20, '20': 20, '100': 100 };
+    const maxVal = maxMap[level] || 10;
+
+    for (let attempt = 0; attempt < 150; attempt++) {
+      const op1 = pickOp(mode);
+      const op2 = pickOp(mode);
+      let a, b, c, mid, ans;
+
+      if (level === '100') {
+        a = rand(10, 70);
+        b = rand(1, 30);
+        c = rand(1, 30);
+      } else if (level === '20') {
+        a = rand(1, 16);
+        b = rand(1, 10);
+        c = rand(1, 10);
+      } else if (level === 'carry') {
+        a = rand(3, 14);
+        b = rand(2, 9);
+        c = rand(2, 9);
+      } else {
+        a = rand(1, 9);
+        b = rand(1, 8);
+        c = rand(1, 8);
+      }
+
+      mid = op1 === '+' ? a + b : a - b;
+      if (mid < 0 || mid > maxVal) continue;
+
+      ans = op2 === '+' ? mid + c : mid - c;
+      if (ans < 0 || ans > maxVal) continue;
+
+      // 「くり上がり・くり下がり」選択時は途中または最後で10をまたぐ式を優先
+      if (level === 'carry') {
+        const step1Carry = (op1 === '+' && (a % 10) + (b % 10) >= 10) || (op1 === '-' && (a % 10) < (b % 10));
+        const step2Carry = (op2 === '+' && (mid % 10) + (c % 10) >= 10) || (op2 === '-' && (mid % 10) < (c % 10));
+        if (!step1Carry && !step2Carry) continue;
+      }
+
+      const text = `${a} ${op1} ${b} ${op2} ${c}`;
+      return { text, ans, key: `${a}${op1}${b}${op2}${c}`, terms: 3 };
+    }
+
+    // フォールバック
+    return { text: '3 + 4 + 2', ans: 9, key: '3+4+2', terms: 3 };
+  }
+
+  function formatQuestionText(q) {
+    return q.text ? q.text : `${q.a} ${q.op} ${q.b}`;
+  }
+
+  function startQuiz(isReview = false) {
+    state.isReview = isReview;
+    state.questions = [];
+    state.currentIndex = 0;
+    state.score = 0;
+    state.sessionMisses = [];
+    state.input = '';
+    state.isLocked = false;
+
+    if (isReview) {
+      state.questions = [...stats.mistakes].slice(0, state.totalQ);
+    } else {
+      const used = new Set();
+      let safety = 0;
+      const maxSafety = state.totalQ * 30;
+      while (state.questions.length < state.totalQ && safety < maxSafety) {
+        const q = state.terms === 3
+          ? generateThreeTermQuestion(state.mode, state.level)
+          : generateTwoTermQuestion(state.mode, state.level);
+        if (!used.has(q.key)) {
+          used.add(q.key);
+          state.questions.push(q);
+        }
+        safety++;
+      }
+      // 万一ユニーク数が足りない場合は重複許可で埋める
+      while (state.questions.length < state.totalQ) {
+        state.questions.push(
+          state.terms === 3
+            ? generateThreeTermQuestion(state.mode, state.level)
+            : generateTwoTermQuestion(state.mode, state.level)
+        );
+      }
+    }
+
+    renderQuestion();
+    showScreen('playScreen');
+  }
+
+  function renderQuestion() {
+    const q = state.questions[state.currentIndex];
+    const total = state.questions.length;
+    const text = formatQuestionText(q);
+    document.getElementById('qCounter').textContent = `${state.currentIndex + 1} / ${total}`;
+    document.getElementById('progressBar').style.width = `${(state.currentIndex / total) * 100}%`;
+
+    const formulaWrap = document.getElementById('formulaWrap');
+    if (q.terms === 3 || text.length > 9) {
+      formulaWrap.classList.add('three-terms');
+    } else {
+      formulaWrap.classList.remove('three-terms');
+    }
+
+    document.getElementById('qText').textContent = `${text} =`;
+    document.getElementById('ansDisplay').textContent = '';
+    const fb = document.getElementById('feedback');
+    fb.textContent = '';
+    fb.className = 'feedback';
+    state.input = '';
+    state.isLocked = false;
+  }
+
+  function checkAnswer() {
+    if (state.isLocked || state.input === '') return;
+    state.isLocked = true;
+
+    const q = state.questions[state.currentIndex];
+    const userVal = Number(state.input);
+    const fb = document.getElementById('feedback');
+
+    if (userVal === q.ans) {
+      state.score++;
+      stats.totalCorrect++;
+      stats.currentStreak++;
+      if (stats.currentStreak > stats.bestStreak) {
+        stats.bestStreak = stats.currentStreak;
+      }
+      stats.mistakes = stats.mistakes.filter(m => m.key !== q.key);
+
+      fb.textContent = '○ せいかい！';
+      fb.className = 'feedback ok';
+    } else {
+      stats.currentStreak = 0;
+      state.sessionMisses.push(q);
+      if (!stats.mistakes.some(m => m.key === q.key)) {
+        stats.mistakes.unshift(q);
+        if (stats.mistakes.length > 30) stats.mistakes.pop();
+      }
+      fb.textContent = `× こたえは ${q.ans}`;
+      fb.className = 'feedback ng';
+    }
+
+    saveStats();
+
+    setTimeout(() => {
+      state.currentIndex++;
+      if (state.currentIndex >= state.questions.length) {
+        showResult();
+      } else {
+        renderQuestion();
+      }
+    }, userVal === q.ans ? 550 : 1200);
+  }
+
+  function showResult() {
+    const total = state.questions.length;
+    document.getElementById('progressBar').style.width = '100%';
+    document.getElementById('resultScore').textContent = `${state.score} / ${total}`;
+
+    const msgEl = document.getElementById('resultMsg');
+    if (state.score === total) {
+      msgEl.textContent = 'ぜんもん せいかい！すごい！';
+    } else if (state.score >= Math.ceil(total * 0.8)) {
+      msgEl.textContent = 'おしい！とっても よくできたね！';
+    } else {
+      msgEl.textContent = 'まちがえた ところを ふくしゅうしよう！';
+    }
+
+    const listEl = document.getElementById('missList');
+    const titleEl = document.getElementById('missTitle');
+    listEl.innerHTML = '';
+
+    if (state.sessionMisses.length === 0) {
+      titleEl.textContent = 'まちがいなし！';
+      listEl.innerHTML = '<div style="text-align:center;color:#2ECC71;font-weight:700;padding:24px;">ぜんぶ せいかい しました 🎉</div>';
+    } else {
+      titleEl.textContent = `まちがえた もんだい（${state.sessionMisses.length}もん）`;
+      state.sessionMisses.forEach(q => {
+        const div = document.createElement('div');
+        div.className = 'miss-item';
+        div.innerHTML = `<span>${formatQuestionText(q)} =</span><span class="miss-ans">${q.ans}</span>`;
+        listEl.appendChild(div);
+      });
+    }
+
+    showScreen('resultScreen');
+  }
+
+  // テンキー操作
+  document.getElementById('keypad').addEventListener('click', (e) => {
+    const btn = e.target.closest('button');
+    if (!btn || state.isLocked) return;
+
+    if (btn.dataset.num !== undefined) {
+      if (state.input.length >= 3) return;
+      state.input += btn.dataset.num;
+      document.getElementById('ansDisplay').textContent = state.input;
+    } else if (btn.dataset.action === 'del') {
+      state.input = state.input.slice(0, -1);
+      document.getElementById('ansDisplay').textContent = state.input;
+    } else if (btn.dataset.action === 'ok') {
+      checkAnswer();
+    }
+  });
+
+  // ボタン遷移
+  document.getElementById('startBtn').addEventListener('click', () => startQuiz(false));
+  document.getElementById('reviewBtn').addEventListener('click', () => startQuiz(true));
+  document.getElementById('quitBtn').addEventListener('click', () => showScreen('homeScreen'));
+  document.getElementById('retryBtn').addEventListener('click', () => startQuiz(state.isReview && stats.mistakes.length > 0));
+  document.getElementById('homeBtn').addEventListener('click', () => showScreen('homeScreen'));
+
+  // 初期表示
+  updateHomeUI();
+</script>
+</body>
+</html>
